@@ -73,12 +73,17 @@ export class Quiz {
         problem.startTime = new Date().getTime();
         problem.submissions = [];
         IoManager.getIo().to(this.roomId).emit("problem", {
-            problem
+            problem: this.withoutAnswer(problem)
         })
         // Todo: clear this if function moves ahead
         setTimeout(() => {
             this.sendLeaderboard();
         }, PROBLEM_TIME_S * 1000);
+    }
+    // What players receive while the question is open
+    private withoutAnswer(problem: Problem) {
+        const { answer, submissions, ...visible } = problem;
+        return visible;
     }
     sendLeaderboard() {
         console.log("send leaderboard")
@@ -171,7 +176,7 @@ export class Quiz {
             const problem = this.problems[this.activeProblem];
             return {
                 type: "question",
-                problem
+                problem: this.withoutAnswer(problem)
             }
         }
     }
